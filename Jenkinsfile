@@ -3,17 +3,22 @@ pipeline {
     stages {
         stage('Clone') {
             steps {
-                git 'https://github.com/kavinilavan-s/kavi-portfolio.git'
+                git branch: 'main', url: 'https://github.com/kavinilavan-s/kavi-portfolio.git'
             }
         }
-        stage('Build') {
+        stage('Install') {
             steps {
-                sh 'pip install -r requirements.txt'
+                sh 'python3 -m venv venv && . venv/bin/activate && pip install -r requirements.txt'
             }
         }
-        stage('Run') {
+        stage('Test') {
             steps {
-                sh 'python3 app.py &'
+                sh '. venv/bin/activate && python3 -c "import flask; print(flask.__version__)"'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                sh 'pkill -f "python3 app.py" || true && . venv/bin/activate && nohup python3 app.py > /var/log/flask-app.log 2>&1 &'
             }
         }
     }
